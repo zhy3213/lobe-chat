@@ -40,6 +40,7 @@ import {
   stopDaemonAndWait,
   writeStatus,
 } from '../../daemon/manager';
+import { createOrphanRunSweeper } from '../../daemon/orphanRuns';
 import { listTasks } from '../../daemon/taskRegistry';
 import { ActivityReporter } from '../../device/activityHook';
 import { createAgentCredentialDeps } from '../../device/agentCredentials';
@@ -49,6 +50,7 @@ import {
   rememberGatewayOverride,
   resolveCliDeviceGateway,
 } from '../../device/gatewayEndpoint';
+import { createLoginReporters } from '../../device/loginReporters';
 import { MANAGED_GATEWAY_ENV } from '../../device/managed';
 import { createManagedCommandDeps } from '../../device/managedCredentialCommand';
 import { disposeDeviceMcp, listDeviceMcpTools, readDeviceMcpUiResource } from '../../device/mcp';
@@ -699,6 +701,31 @@ async function runConnect(options: ConnectOptions, isDaemonChild: boolean) {
       })
     : undefined;
 
+  // The managed token reaches the gateway only; a managed device's logins are
+  // recorded by the platform that provisioned it.
+  const loginReporters = managed
+    ? undefined
+    : createLoginReporters({
+        connectionWorkspaceId: workspaceId,
+        getAuth: () => auth,
+        warn: info,
+      });
+
+  // Runs whose process died without ending them (restart, crash, a killed
+  // wrapper) are stopped through the server. Not on a managed device: its token
+  // only opens the gateway, so those stay with the server's silence sweep.
+  const sweepOrphanRuns = createOrphanRunSweeper({
+    enabled: !managed,
+    info,
+    // The entry records the run's own scope (no workspace: personal), which
+    // need not be this connection's.
+    interrupt: (entry) =>
+      createLambdaClient(auth, entry.workspaceId).aiAgent.interruptTask.mutate({
+        operationId: entry.operationId,
+        topicId: entry.topicId,
+      }),
+  });
+
   client.on('connected', () => {
     managedAuthRetried = false;
     updateStatus('connected');
@@ -710,6 +737,8 @@ async function runConnect(options: ConnectOptions, isDaemonChild: boolean) {
       void createLambdaClient(auth, managed ? managedWorkspaceId : workspaceId)
         .device.drainWorktreeCleanups.mutate({ deviceId: connectedDeviceId })
         .catch((err) => info(`Worktree cleanup drain failed: ${(err as Error).message}`));
+    if (connectedDeviceId) void loginReporters?.report({ deviceId: connectedDeviceId });
+    sweepOrphanRuns();
     // A (re)connection reprobes so an upgraded or downgraded Codex is reported, and
     // warms the cache before the gateway's first system_info_request.
     nativeRuntimes.invalidate();
@@ -744,6 +773,7 @@ async function runConnect(options: ConnectOptions, isDaemonChild: boolean) {
     const entry = workspaceConnections.get(wsId);
     if (!entry) return;
     workspaceConnections.delete(wsId);
+    loginReporters?.forget(wsId);
     entry.cancelRefresh?.();
     entry.client.disconnect();
   };
@@ -780,6 +810,9 @@ async function runConnect(options: ConnectOptions, isDaemonChild: boolean) {
           .catch((err) =>
             info(`Worktree cleanup drain failed (${wsId}): ${(err as Error).message}`),
           );
+      if (shareDeviceId)
+        void loginReporters?.report({ deviceId: shareDeviceId, workspaceId: wsId });
+      sweepOrphanRuns();
     });
 
     const entry: WorkspaceShareConnection = { cancelRefresh: null, client: wsClient };
@@ -1074,6 +1107,7 @@ async function runConnect(options: ConnectOptions, isDaemonChild: boolean) {
     // startup restores them (or clears them if revoked meanwhile).
     for (const wsId of workspaceConnections.keys()) closeWorkspaceConnection(wsId);
     void metricsSampler?.stop();
+    loginReporters?.stop();
     client.disconnect();
     removeStatus(process.pid);
     if (isDaemonChild) {
