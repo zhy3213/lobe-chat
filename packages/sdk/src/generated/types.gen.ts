@@ -3718,6 +3718,9 @@ export type TaskContext = {
     scheduler?: {
         [key: string]: unknown;
     };
+    skip?: {
+        requestedByOperationId?: string;
+    };
     [key: string]: unknown;
 };
 
@@ -3853,6 +3856,7 @@ export type TaskDetail = {
     projectId?: string | null;
     schedule?: {
         maxExecutions?: number | null;
+        notifyOnSuccess?: boolean;
         pattern?: string | null;
         timezone?: string | null;
     };
@@ -4509,6 +4513,10 @@ export type GenerationAsset = {
     duration: number | null;
     height: number | null;
     /**
+     * Layers of a layer decomposition (`params.imageTask: "layers"`), background first; `url` is their composite.
+     */
+    layers?: Array<GenerationLayer>;
+    /**
      * Resized preview URL.
      */
     thumbnailUrl: string | null;
@@ -4516,6 +4524,19 @@ export type GenerationAsset = {
      * Full-size asset URL.
      */
     url: string | null;
+    width: number | null;
+};
+
+export type GenerationLayer = {
+    height: number | null;
+    /**
+     * Resized preview URL.
+     */
+    thumbnailUrl: string;
+    /**
+     * Full-size layer URL (transparent PNG, except the background layer).
+     */
+    url: string;
     width: number | null;
 };
 

@@ -1,3 +1,5 @@
+import { credentialFormMessages } from './setting/credentialForm';
+
 export default {
   'connectorMarket.action.connect': 'Connect',
   'connectorMarket.action.details': 'View details',
@@ -786,6 +788,7 @@ export default {
   'checking': 'Checking...',
 
   // Credentials Management
+  ...credentialFormMessages,
   'creds.actions.delete': 'Delete',
   'creds.actions.deleteConfirm.cancel': 'Cancel',
   'creds.actions.deleteConfirm.content':
@@ -818,15 +821,6 @@ export default {
   'creds.file.authRequired': 'Please sign in to the Market first',
   'creds.file.uploadSuccess': 'File uploaded successfully',
   'creds.file.uploading': 'Uploading...',
-  'creds.form.addEnvVar': 'Add variable',
-  'creds.form.addHeader': 'Add header',
-  'creds.form.envVars': 'Environment variables',
-  'creds.form.headers': 'Headers',
-  'creds.form.removePair': 'Remove',
-  'creds.form.valuesDesc.kv-env':
-    'Set as environment variables when an agent uses this credential.',
-  'creds.form.valuesDesc.kv-header':
-    'Sent as HTTP request headers when an agent uses this credential.',
   'creds.orgSetupRequired':
     'Community profile not set up yet. Please complete the workspace Community profile setup to manage credentials.',
   'creds.owner.fromPersonal': 'From your personal account',
@@ -858,22 +852,6 @@ export default {
   'creds.viewerHint': "Viewers can't create credentials",
   'creds.visibility.publish': 'Publish to workspace',
   'creds.visibility.publishConfirmTitle': 'Publish this credential to the workspace?',
-  'creds.form.cancel': 'Cancel',
-  'creds.form.connectionRequired': 'Please select an OAuth connection',
-  'creds.form.description': 'Description',
-  'creds.form.descriptionPlaceholder': 'Optional description for this credential',
-  'creds.form.file': 'Credential file',
-  'creds.form.fileRequired': 'Please upload a file',
-  'creds.form.name': 'Display name',
-  'creds.form.nameRequired': 'Display name is required',
-  'creds.form.save': 'Save',
-  'creds.form.selectConnection': 'Select OAuth connection',
-  'creds.form.selectConnectionPlaceholder': 'Choose a connected account',
-  'creds.form.selectedFile': 'Selected file',
-  'creds.form.submit': 'Create',
-  'creds.form.uploadDesc': 'Supports JSON, PEM, and other credential file formats',
-  'creds.form.uploadHint': 'Click or drag file to upload',
-  'creds.form.valuePlaceholder': 'Enter value',
   'creds.oauth.noConnections': 'No OAuth connections available. Please connect an account first.',
   'creds.table.actions': 'Actions',
   'creds.table.lastUsed': 'Last used',
@@ -1138,6 +1116,12 @@ export default {
   'devices.managed.status.sleepingHint': 'Sleeping · wakes when an agent needs it',
   'devices.managed.status.starting': 'Starting',
   'devices.managed.status.stopping': 'Going to sleep',
+  'devices.privateBlock.fixedDesc':
+    "{{agent}} runs on one environment shared by every member. “{{device}}” is private, so other members' runs would fail on it.",
+  'devices.privateBlock.letMembersChoose': 'Let members choose',
+  'devices.privateBlock.publicAgentDesc':
+    'Other members use {{agent}} too. “{{device}}” is private, so their runs would fail on it.',
+  'devices.privateBlock.title': "{{agent}} can't use this private device",
   'devices.remove.confirm': 'Remove this device?',
   'devices.remove.confirmDesc':
     'This disconnects the device from your account. It does not sign the device out, and it can re-register on next connect.',
@@ -1677,8 +1661,6 @@ export default {
   'settingAgent.envPage.modes.device.title': 'My devices',
   'settingAgent.envPage.modes.device.desc':
     'Runs on your own computer. Pauses when offline or asleep.',
-  'settingAgent.envPage.modes.none.title': 'Chat only',
-  'settingAgent.envPage.modes.none.desc': 'Text conversation only. No file access or commands.',
   'settingAgent.envPage.cloud.listTitle': 'Select a cloud machine',
   'settingAgent.envPage.cloud.manageAction': 'Manage cloud machines',
   'settingAgent.envPage.cloud.createAction': 'Create cloud machine',
@@ -1742,6 +1724,7 @@ export default {
   'settingAgent.skills.source.builtin': 'Built-in',
   'settingAgent.skills.source.community': 'Marketplace',
   'settingAgent.skills.source.custom': 'Custom',
+  'settingAgent.skills.source.github': 'GitHub',
   'settingAgent.devicePolicy.noPublicDevice': 'No public devices',
   'settingAgent.devicePolicy.privateDeviceFixed':
     'A fixed environment can only use public workspace devices',
@@ -1760,8 +1743,8 @@ export default {
   'settingAgent.device.sandbox.free': 'Free for now',
   'settingAgent.device.local.title': 'This computer',
   'settingAgent.device.local.desc': 'Uses the files and tools on this computer.',
-  'settingAgent.device.none.title': 'No device',
-  'settingAgent.device.none.desc': 'Chat only: no files, no commands.',
+  'settingAgent.device.auto.title': 'Auto',
+  'settingAgent.device.auto.desc': 'Uses your online device, or the cloud sandbox when none is.',
   'settingAgent.device.preboundDesc':
     'The new agent will run its files and commands on this device.',
   'settingAgent.modelPolicy.fixedTip':
@@ -5793,6 +5776,8 @@ When I am ___, I need ___
     "Other members' private agents. Only their owners can see them.",
   'subscriptionAccounts.pools.deleteConfirm.descBound':
     "{{count}} agents are bound to this pool and can't run until they are bound to another pool or a device. The accounts themselves are kept.",
+  'settingAgent.quota.title': 'Quota',
+  'settingAgent.quota.desc': 'Usage and scheduling of subscription accounts',
   'settingAgent.subscriptionAccounts.title': 'Subscription accounts',
   'settingAgent.subscriptionAccounts.managePools': 'Manage pools',
   'settingAgent.subscriptionAccounts.unboundHint':

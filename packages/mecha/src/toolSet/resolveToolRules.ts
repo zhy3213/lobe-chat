@@ -1,4 +1,4 @@
-import { AgentAccountManifest } from '@lobechat/builtin-tool-agent-account';
+import { AgentEmailManifest } from '@lobechat/builtin-tool-agent-email';
 import { AttachmentsManifest } from '@lobechat/builtin-tool-attachments';
 import { AuvManifest } from '@lobechat/builtin-tool-auv';
 import { BrowserManifest } from '@lobechat/builtin-tool-browser';
@@ -114,7 +114,7 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
     // The identity/inbox state is context, not a tool; this tool is the
     // on-demand action half and only costs a schema when the agent owns an
     // account. Replaces the always-on mailbox slot the channel design paid.
-    [AgentAccountManifest.identifier]: request.hasIdentityAccount ?? false,
+    [AgentEmailManifest.identifier]: request.hasMailAccount ?? false,
     [McpEventsManifest.identifier]: request.hasEventConnector ?? false,
     ...(request.isGroupSupervisor && enableAll(groupSupervisorToolIds)),
     // The device picker: only for device-capable targets behind a gateway,
@@ -154,6 +154,13 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
       for (const identifier of REMOTE_DEVICE_TOOL_IDENTIFIERS) excludedIdentifiers.add(identifier);
     }
   }
+  // Group orchestration can only dispatch members for the verified supervisor
+  // of a group run. When the host checked the roster and this run is not that
+  // supervisor, a pinned or runtime-supplied copy of the tools would still be
+  // advertised and then fail every call, so wall them off in every mode.
+  if (request.isGroupSupervisor === false) {
+    for (const identifier of groupSupervisorToolIds) excludedIdentifiers.add(identifier);
+  }
 
   return {
     allowExplicitActivation: toolMode === 'agent',
@@ -164,7 +171,7 @@ export const resolveToolRules = (request: ToolRuleRequest): ResolvedToolRules =>
           ? [...chatModeAllowedToolIds]
           : [
               ...defaultToolIds,
-              ...(request.hasIdentityAccount ? [AgentAccountManifest.identifier] : []),
+              ...(request.hasMailAccount ? [AgentEmailManifest.identifier] : []),
               ...(request.hasEventConnector ? [McpEventsManifest.identifier] : []),
               ...(request.isGroupSupervisor ? groupSupervisorToolIds : []),
             ],
