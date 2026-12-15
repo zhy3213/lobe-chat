@@ -1,3 +1,4 @@
+import { AGENT_DOCUMENT_SOURCE_TYPE } from '@lobechat/const';
 import type { AgentKnowledgeSpaceItem } from '@lobechat/types';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
@@ -9,13 +10,28 @@ import {
   knowledgeBases,
 } from '../../schemas';
 import type { LobeChatDatabase, Transaction } from '../../type';
-import { isDedicatedToAgentWhere } from '../../utils/agentDocumentsOwnership';
+import { AGENT_SPACE_TYPE } from '../../utils/agentSpaceOwnership';
+import { notTrashed } from '../../utils/softDelete';
 import { buildWorkspaceWhere } from '../../utils/workspace';
 
-const AGENT_SPACE_TYPE = 'agent';
 const DEFAULT_MIGRATION_BATCH_SIZE = 200;
 
 type Db = LobeChatDatabase | Transaction;
+
+/**
+ * Documents the agent wrote for itself through the ordinary create path: the
+ * same rows `AgentDocumentRepository.createWithTx` files into the space.
+ *
+ * Narrower than `isDedicatedToAgentWhere`: managed skill files (SKILL.md,
+ * scripts, versions) are dedicated to the agent too, but they are its
+ * configuration, not its output, and stay out of the space.
+ */
+const isOrdinaryDocumentOf = (agentId: string) =>
+  and(
+    eq(documents.sourceType, AGENT_DOCUMENT_SOURCE_TYPE),
+    // `starts_with`, not LIKE: agent ids contain `_`, a LIKE wildcard.
+    sql`starts_with(${documents.source}, ${`agent-document://${agentId}/`})`,
+  );
 
 export interface AgentSpaceMigrationResult {
   /** No dedicated document of this agent is left outside its space. */
@@ -85,6 +101,8 @@ export class AgentSpaceRepository {
       .where(
         and(
           buildWorkspaceWhere({ userId: this.userId, workspaceId: this.workspaceId }, agents),
+          // A trashed agent's space waits in the bin with it.
+          notTrashed(agents.isDeleted),
           // A space keeps its own visibility, so listing it needs access to both.
           buildWorkspaceWhere(
             { userId: this.userId, workspaceId: this.workspaceId },
@@ -193,7 +211,7 @@ export class AgentSpaceRepository {
             // Soft-deleted bindings are included so a restored document is already in place.
             eq(agentDocuments.agentId, agentId),
             isNull(documents.knowledgeBaseId),
-            isDedicatedToAgentWhere(agentId),
+            isOrdinaryDocumentOf(agentId),
           ),
         )
         .orderBy(asc(documents.id))
