@@ -1,11 +1,8 @@
 {
+  "framework": "container",
   "git": {
     "deploymentEnabled": {
       "verify/lobe-vercel-hono-20261219": false
     }
-  },
-  "framework": null,
-  "installCommand": "npx --yes pnpm@12.4.1 install --no-frozen-lockfile",
-  "buildCommand": "bash scripts/vercel-isolated-smoke.sh",
-  "outputDirectory": "public"
+  }
 }
