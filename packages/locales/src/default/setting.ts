@@ -557,6 +557,8 @@ export default {
   'permission.page.entry': 'Permissions',
   'permission.page.groupTransferDesc':
     'Hand this group to another workspace member. It moves to them once they accept.',
+  'permission.page.groupWorkingDirectoryPolicyDesc':
+    "Whether members can switch the working directory in this group's runs.",
   'permission.page.kbAccessibleWhenShared': 'Can access when shared',
   'permission.page.kbNoAccessWhenShared': 'No access when shared',
   'permission.page.libraryAccessLevelPrivateHint':
@@ -631,6 +633,16 @@ export default {
   'permission.page.visibilityCreatorOnlyDesc':
     'Only the creator can make a shared agent private again',
   'permission.page.visibilityDesc': 'Who in the workspace can see and use this agent',
+  'permission.page.workingDirectoryPolicyDesc':
+    'Whether members can switch the working directory in their own runs.',
+  'permission.page.workingDirectoryPolicyFixedDesc':
+    'Members can only run in the directory you set',
+  'permission.page.workingDirectoryPolicyMemberDesc':
+    'Members can pick their own working directory',
+  'permission.page.workingDirectoryPolicyNeedsFixedDevice':
+    'Fix the execution environment to a device first — a directory only exists on one machine.',
+  'permission.page.workingDirectoryPolicyUnset':
+    'Pick a working directory on the fixed device first, then you can fix it here.',
   'permission.saveNoEditPermission':
     'You have view-only access to this page, so your changes were not saved',
   'permission.updateError': 'Failed to update permission',
@@ -1022,6 +1034,13 @@ export default {
   'devices.empty.methodDesktop.title': 'Connect via desktop',
   'devices.empty.orConnectOwn': 'Or connect your own device',
   'devices.empty.title': 'Connect your first device',
+  'devices.ownQuota.full': 'Limit reached: new devices will not connect.',
+  'devices.ownQuota.usage': 'Your devices: {{count}} of {{limit}}',
+  'devices.ownQuota.workspaceUsage': 'Workspace devices: {{count}} of {{limit}}',
+  'devices.errors.ownDeviceLimitReached':
+    'Your plan allows {{limit}} devices and all are in use. Remove a device you no longer use, or upgrade your plan.',
+  'devices.errors.workspaceDeviceLimitReached':
+    "This workspace's plan allows {{limit}} devices and all are in use. Remove a device from the workspace, or upgrade the workspace plan.",
   'devices.errors.boundToFixedAgent':
     "This device is set as the fixed run device for one or more workspace agents. Change those agents' run device settings first.",
   'devices.execGrants.add': 'Grant access',
@@ -1060,10 +1079,22 @@ export default {
   'devices.execGrants.revokeConfirmTitle': "Revoke {{name}}'s command access?",
   'devices.execGrants.title': 'Command access',
   'devices.fallbackBadge': 'Unstable identity',
+  'devices.fixedAgents.cleared':
+    'No workspace agent pins this device any more. Members of those agents now choose their own run device.',
+  'devices.fixedAgents.createdBy': 'Created by {{name}}',
+  'devices.fixedAgents.createdByYou': 'Created by you',
   'devices.fixedAgents.desc':
-    'These workspace agents use this device as their fixed run device. Change their run device first.',
+    'These workspace agents use this device as their fixed run device. Ask their creators to change it first.',
   'devices.fixedAgents.hidden_one': '1 more agent you don’t have access to',
   'devices.fixedAgents.hidden_other': '{{count}} more agents you don’t have access to',
+  'devices.fixedAgents.open': 'Open agent',
+  'devices.fixedAgents.unbind': 'Unbind',
+  'devices.fixedAgents.unbindAll_one': 'Unbind {{count}}',
+  'devices.fixedAgents.unbindAll_other': 'Unbind all {{count}}',
+  'devices.fixedAgents.unbindDesc':
+    'These workspace agents use this device as their fixed run device. Unbinding lets each member choose the run device; you can fix it again in the agent’s permissions.',
+  'devices.fixedAgents.unbindFailed':
+    'Couldn’t unbind some agents. Try again, or change them in the agent’s permissions.',
   'devices.fallbackTooltip':
     "This device couldn't be identified by its machine ID, so reinstalling the app may create a duplicate entry.",
   'devices.health.cpu': 'CPU',
@@ -1691,6 +1722,8 @@ export default {
   'settingAgent.heteroDefaults.title': 'Default model and reasoning',
   'settingAgent.environment.title': 'Environment',
   'settingAgent.environment.desc': 'Where it runs, and what it needs there.',
+  'settingAgent.envPage.cliAbnormalTag': 'CLI issue',
+  'settingAgent.envPage.currentDeviceTitle': 'Current device',
   'settingAgent.envPage.modeTitle': 'Choose how this agent runs',
   'settingAgent.envPage.modes.cloud.title': 'Cloud machine',
   'settingAgent.envPage.modes.cloud.badge': 'Recommended',
@@ -1703,8 +1736,10 @@ export default {
   'settingAgent.envPage.modes.device.title': 'My devices',
   'settingAgent.envPage.modes.device.desc':
     'Runs on your own computer. Pauses when offline or asleep.',
+  'settingAgent.envPage.cloud.countSummary': 'Cloud machines · {{count}}',
   'settingAgent.envPage.cloud.listTitle': 'Select a cloud machine',
   'settingAgent.envPage.cloud.manageAction': 'Manage cloud machines',
+  'settingAgent.envPage.cloud.manageShort': 'Manage',
   'settingAgent.envPage.cloud.createAction': 'Create cloud machine',
   'settingAgent.envPage.cloud.emptyTitle': 'Give this agent a dedicated cloud machine',
   'settingAgent.envPage.cloud.emptyDesc':
@@ -1715,12 +1750,51 @@ export default {
   'settingAgent.envPage.cloud.openTerminal': 'Open terminal',
   'settingAgent.envPage.cloud.manageDetail': 'Manage',
   'settingAgent.envPage.cloud.wakeNow': 'Wake now',
+  'settingAgent.envPage.cloud.sleepingInline':
+    'Zero cost while sleeping, wakes on new messages or automations',
   'settingAgent.envPage.cloud.sleepingNote':
     'Paused at zero cost — wakes automatically when you send a message or a scheduled task / IM bot triggers.',
+  'settingAgent.envPage.configDir.codingPlanHint':
+    'Credentials are injected by your Coding Plan; this directory stores sessions and settings.',
+  'settingAgent.envPage.configDir.defaultTag': 'Default',
+  'settingAgent.envPage.configDir.edit': 'Edit',
+  'settingAgent.envPage.configDir.editHint':
+    "Leave empty or enter {{defaultPath}} to use the device's default profile directory.",
+  'settingAgent.envPage.configDir.resetDefault': 'Reset to default',
+  'settingAgent.envPage.configDir.title': 'Config directory',
+  'settingAgent.envPage.device.countSummary': 'My devices · {{count}}',
   'settingAgent.envPage.device.listTitle': 'Select a connected device',
   'settingAgent.envPage.device.manageDevices': 'Manage devices',
+  'settingAgent.envPage.device.offlineGroup': 'Offline ({{count}})',
+  'settingAgent.envPage.envVars.add': 'Add variable',
+  'settingAgent.envPage.envVars.count': '{{count}} vars',
+  'settingAgent.envPage.envVars.countWithReadonly': '{{count}} vars · {{readonlyCount}} read-only',
+  'settingAgent.envPage.envVars.effectOnNextRun': 'Takes effect on the next run',
+  'settingAgent.envPage.envVars.effectOnWake': 'Takes effect on next wake',
+  'settingAgent.envPage.envVars.emptyCount': 'None',
+  'settingAgent.envPage.envVars.errorEmptyKey': 'Variable name is required',
+  'settingAgent.envPage.envVars.errorEmptyValue': 'Value is required',
+  'settingAgent.envPage.envVars.errorInvalidKey':
+    'Use letters, numbers, and underscores only (must not start with a number)',
+  'settingAgent.envPage.envVars.errorManagedByPlan':
+    '{{key}} is injected by the Coding Plan and cannot be edited here',
+  'settingAgent.envPage.envVars.errorReservedKey':
+    '{{key}} is reserved by the runtime and cannot be overridden',
+  'settingAgent.envPage.envVars.errorUseConfigDir':
+    'Configure {{key}} in the Config directory row above',
+  'settingAgent.envPage.envVars.hideValue': 'Hide value',
+  'settingAgent.envPage.envVars.injectedByPlan': 'Managed by Coding Plan',
+  'settingAgent.envPage.envVars.keyPlaceholder': 'KEY',
+  'settingAgent.envPage.envVars.planProvided': 'Provided by plan',
+  'settingAgent.envPage.envVars.secretTag': 'Secret',
+  'settingAgent.envPage.envVars.showValue': 'Show value',
+  'settingAgent.envPage.envVars.title': 'Environment variables',
+  'settingAgent.envPage.envVars.valuePlaceholder': 'Value',
   'settingAgent.envPage.fixedNotice':
     'This environment is fixed by workspace policy. Members cannot switch it.',
+  'settingAgent.envPage.workingDirectory.desc':
+    'Folder where new conversations start on this device. Each conversation can still switch folders on its own.',
+  'settingAgent.envPage.workingDirectory.title': 'Default working directory',
   'settingAgent.envScope.banner.managerFixed':
     'Fixed for everyone: members can’t change it, and nobody can pick their own.',
   'settingAgent.envScope.banner.memberFixed': 'Admins fixed this agent’s environment for everyone.',
@@ -1801,6 +1875,7 @@ export default {
     'Private device: only you can reach it. Pick it under Only me',
   'settingAgent.devicePolicy.selectTarget': 'Select environment',
   'settingAgent.devicePolicy.title': 'Execution environment',
+  'settingAgent.workingDirectoryPolicy.title': 'Working directory',
   'settingAgent.device.label': 'Device',
   'settingAgent.device.cloudHost.title': 'Cloud host',
   'settingAgent.device.cloudHost.desc':
