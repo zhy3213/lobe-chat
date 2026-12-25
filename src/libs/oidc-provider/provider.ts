@@ -24,6 +24,7 @@ import {
   reviewResourceServer,
 } from './acceptanceReview';
 import { isOIDCUserBanned } from './access-control';
+import { profileOf } from './account';
 import { DrizzleAdapter } from './adapter';
 import { businessResourceFor } from './businessResources';
 import { stampClientLastUsed } from './clientLastUsed';
@@ -343,17 +344,15 @@ export const createOIDCProvider = async (db: LobeChatDatabase): Promise<Provider
               sub: user.id,
             };
 
+            const profile = profileOf(user);
             if (scope.includes('profile')) {
-              claims.name =
-                user.fullName ||
-                user.username ||
-                `${user.firstName || ''} ${user.lastName || ''}`.trim();
-              claims.picture = user.avatar;
+              claims.name = profile.name;
+              claims.picture = profile.picture;
             }
 
             if (scope.includes('email')) {
-              claims.email = user.email;
-              claims.email_verified = !!user.emailVerifiedAt;
+              claims.email = profile.email;
+              claims.email_verified = profile.email_verified;
             }
 
             logProvider('Returning claims: %O', claims);
@@ -472,7 +471,7 @@ export const createOIDCProvider = async (db: LobeChatDatabase): Promise<Provider
 
   const provider = new Provider(baseUrl, configuration);
   provider.proxy = true;
-  // Grants created before an issuer move keep answering with the old issuer.
+  // A grant from another issuer, such as the separate OIDC service, keeps answering with it.
   followRequestIssuer(provider);
 
   provider.use(stripOpenPlatformMetadata as Parameters<typeof provider.use>[0]);

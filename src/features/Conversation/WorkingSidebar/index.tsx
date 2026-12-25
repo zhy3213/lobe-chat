@@ -11,6 +11,7 @@ import {
   FileTextIcon,
   Globe2Icon,
   GlobeIcon,
+  LibraryBigIcon,
   MessageCircleIcon,
   PanelRightCloseIcon,
   PlusIcon,
@@ -64,6 +65,7 @@ import { deviceSelectors, useDeviceStore } from '@/store/device';
 import { useElectronStore } from '@/store/electron';
 import { useGlobalStore } from '@/store/global';
 import { systemStatusSelectors } from '@/store/global/selectors';
+import { serverConfigSelectors, useServerConfigStore } from '@/store/serverConfig';
 import {
   PanelDensityContext,
   useDensityTokens,
@@ -424,6 +426,7 @@ const AgentWorkingSidebar = memo<AgentWorkingSidebarProps>(({ availableWidth }) 
   const isCurrentTopicComments = currentCommentTopicId === topicId;
   const searchAvailable = !!topicId;
   useFindInTopicHotkey(searchAvailable);
+  const agentLibraryEnabled = useServerConfigStore(serverConfigSelectors.enableAgentKnowledgeSpace);
   const tabDescriptors = useMemo<SidebarTabDescriptor[]>(
     () => [
       { icon: SkillsIcon, key: 'skills', label: t('workingPanel.resources.filter.skills') },
@@ -436,9 +439,13 @@ const AgentWorkingSidebar = memo<AgentWorkingSidebarProps>(({ availableWidth }) 
         ? []
         : [
             {
-              icon: FileTextIcon,
+              icon: agentLibraryEnabled ? LibraryBigIcon : FileTextIcon,
               key: 'documents',
-              label: t('workingPanel.resources.filter.documents'),
+              label: t(
+                agentLibraryEnabled
+                  ? 'workingPanel.resources.filter.library'
+                  : 'workingPanel.resources.filter.documents',
+              ),
             },
             { icon: GlobeIcon, key: 'web', label: t('workingPanel.resources.filter.web') },
           ]),
@@ -482,6 +489,7 @@ const AgentWorkingSidebar = memo<AgentWorkingSidebarProps>(({ availableWidth }) 
       browserAvailable,
       extraTabs,
       commentsAvailable,
+      agentLibraryEnabled,
       filesAvailable,
       isHetero,
       paramsAvailable,
@@ -510,12 +518,16 @@ const AgentWorkingSidebar = memo<AgentWorkingSidebarProps>(({ availableWidth }) 
     ? `topic:${topicId}`
     : `draft:${activeAgentId ?? 'default'}:${workingDirectory ?? 'none'}`;
   const pinnedTabsAgentKey = activeAgentId ?? 'default';
+  const defaultBusinessTabs = useMemo(() => extraTabs.filter((tab) => tab.defaultOpen), [extraTabs]);
   const defaultOpenedTabs = useMemo(
     () =>
-      [filesAvailable && 'files', 'skills', isHetero ? 'claudeMemory' : 'documents'].filter(
-        (tab): tab is string => !!tab && isAvailableTab(tab),
-      ),
-    [filesAvailable, isAvailableTab, isHetero],
+      [
+        filesAvailable && 'files',
+        'skills',
+        isHetero ? 'claudeMemory' : 'documents',
+        ...defaultBusinessTabs.map((tab) => tab.key),
+      ].filter((tab): tab is string => !!tab && isAvailableTab(tab)),
+    [defaultBusinessTabs, filesAvailable, isAvailableTab, isHetero],
   );
   const [openTabsByContext, setOpenTabsByContext] = useLocalStorageState<Record<string, string[]>>(
     OPEN_TABS_STORAGE_KEY,
@@ -892,6 +904,7 @@ const AgentWorkingSidebar = memo<AgentWorkingSidebarProps>(({ availableWidth }) 
                 <Overview
                   active
                   agentId={activeAgentId}
+                  defaultBusinessTabs={defaultBusinessTabs}
                   deviceId={remoteDeviceId}
                   environmentAvailable={filesystemEnvironmentAvailable}
                   pullRequest={pullRequest}
