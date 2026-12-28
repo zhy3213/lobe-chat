@@ -56,8 +56,6 @@ export const useAgentProfileTabOptions = (active: AgentProfileTab, agentId: stri
   // Mobile reaches these from the profile header menu instead.
   const agentGraphSupported = useAgentGraphSupported();
   const graphSupported = agentGraphSupported && !isMobileSurface();
-  const openingSupported = !isMobileSurface();
-  const speakingSupported = !isMobileSurface();
   const permissionSupported = hasActiveWorkspace && !isMobileSurface();
   const deliveriesSupported = useAgentDeliveriesSupported(agentId) && !isMobileSurface();
 
@@ -80,6 +78,7 @@ export const useAgentProfileTabOptions = (active: AgentProfileTab, agentId: stri
         labels: {
           'automations': t('tab.automations'),
           'channel': t('tab.integration'),
+          'character': t('agentTab.character', { ns: 'setting' }),
           'credentials': t('creds.agent.title', { ns: 'setting' }),
           'deliveries': t('tab.deliveries'),
           'engine': t('tab.engine'),
@@ -89,7 +88,6 @@ export const useAgentProfileTabOptions = (active: AgentProfileTab, agentId: stri
           'instruction': t('tab.instruction'),
           'knowledge': t('tab.knowledge'),
           'mail': t('tab.mail'),
-          'opening': t('agentTab.opening', { ns: 'setting' }),
           'permission': t('permission.page.agentEntry', { ns: 'setting' }),
           // Inside the profile group the whole surface *is* the agent profile,
           // so the first entry is the "basic" tab, not "Agent Profile" again —
@@ -98,17 +96,14 @@ export const useAgentProfileTabOptions = (active: AgentProfileTab, agentId: stri
           'self-evolving': t('title', { ns: 'selfLearning' }),
           'share': t('share', { ns: 'common' }),
           'skills': t('tab.skills'),
-          'speaking': t('settingAgent.speakingStyle.label', { ns: 'setting' }),
           'statistics': t('usageStats.title', { ns: 'spend' }),
           'tools': t('tab.tools'),
           'webhook': t('tab.webhook'),
         },
         mailSupported,
-        openingSupported,
         permissionSupported,
         selfLearningSupported,
         shareSupported: shareVisible === true && canManageShare,
-        speakingSupported,
         heterogeneous: isHeterogeneous,
         webhookSupported,
       }),
@@ -122,11 +117,9 @@ export const useAgentProfileTabOptions = (active: AgentProfileTab, agentId: stri
       isHeterogeneous,
       isHosted,
       mailSupported,
-      openingSupported,
       permissionSupported,
       selfLearningSupported,
       shareVisible,
-      speakingSupported,
       t,
       webhookSupported,
     ],
